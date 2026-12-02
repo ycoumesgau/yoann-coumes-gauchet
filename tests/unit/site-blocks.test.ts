@@ -242,7 +242,13 @@ describe('callouts and galleries', () => {
       body: 'B',
       image: img,
     })
-    expect(html([callout(image)])).toMatch(/class="callout-emblem"><img[^>]*alt="Ranger"/)
+    const withEmblem = html([{ ...callout(image), link: { label: 'Profile', url: 'https://a.b' } }])
+    expect(withEmblem).toMatch(/class="callout-emblem"><img[^>]*alt="Ranger"/)
+    // The sentence and its link stay beside the emblem.
+    expect(withEmblem).toContain('<p class="text">B</p>')
+    expect(withEmblem).toContain('Profile')
+    // Media the visitor may not read stays a bare id: no emblem.
+    expect(html([callout(1)])).not.toContain('callout-emblem')
     expect(html([callout()])).not.toContain('callout-emblem')
     // An image without its text alternative in this language is left out.
     expect(html([callout({ ...image, alt: null })])).not.toContain('callout-emblem')
