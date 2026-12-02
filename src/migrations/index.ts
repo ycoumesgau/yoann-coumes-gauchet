@@ -14,6 +14,7 @@ import * as migration_20261021_054325_fact_columns_three_column_heading_size fro
 import * as migration_20261021_060441_timeline_tone_span from './20261021_060441_timeline_tone_span'
 import * as migration_20261021_061710_columns_card from './20261021_061710_columns_card'
 import * as migration_20261021_063641_carousel_play_start from './20261021_063641_carousel_play_start'
+import * as migration_20261202_214808_callout_emblem from './20261202_214808_callout_emblem'
 
 export const migrations = [
   {
@@ -95,5 +96,10 @@ export const migrations = [
     up: migration_20261021_063641_carousel_play_start.up,
     down: migration_20261021_063641_carousel_play_start.down,
     name: '20261021_063641_carousel_play_start',
+  },
+  {
+    up: migration_20261202_214808_callout_emblem.up,
+    down: migration_20261202_214808_callout_emblem.down,
+    name: '20261202_214808_callout_emblem',
   },
 ]

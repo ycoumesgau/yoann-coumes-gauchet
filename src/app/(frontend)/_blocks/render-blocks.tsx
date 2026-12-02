@@ -859,23 +859,37 @@ function renderBlock(
           </div>
         ),
       }
-    case 'callout':
+    case 'callout': {
+      const emblem = readableImage(block.image)
+      const body = (
+        <div className="callout-body">
+          <p className="text">{block.body}</p>
+          <ArrowLink
+            locale={locale}
+            link={block.link}
+            className={block.tone === 'accent' ? 'pill-link' : 'more'}
+          />
+        </div>
+      )
       return {
         Tag: 'section',
         inner: (
           <div className="callout" data-tone={block.tone ?? 'plain'}>
             {block.heading ? <Heading text={block.heading} /> : null}
-            <div className="callout-body">
-              <p className="text">{block.body}</p>
-              <ArrowLink
-                locale={locale}
-                link={block.link}
-                className={block.tone === 'accent' ? 'pill-link' : 'more'}
-              />
-            </div>
+            {emblem ? (
+              <div className="callout-with-emblem">
+                <div className="callout-emblem">
+                  <MediaImage media={emblem} sizes="96px" />
+                </div>
+                {body}
+              </div>
+            ) : (
+              body
+            )}
           </div>
         ),
       }
+    }
     case 'linkList': {
       const isContact = (item: (typeof block.items)[number]) => !item.period && !item.body
       // A file without a readable media is left out, and the line with it when none is left.

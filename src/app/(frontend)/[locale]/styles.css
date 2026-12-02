@@ -1510,6 +1510,28 @@ main {
   align-items: flex-start;
 }
 
+/* An emblem (a badge, a logo) beside the callout's text, above it on a phone. */
+.callout-with-emblem {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 24px;
+  align-items: flex-start;
+}
+
+.callout-with-emblem .callout-body {
+  flex: 1 1 280px;
+}
+
+.callout-emblem {
+  flex: 0 0 96px;
+}
+
+.callout-emblem img {
+  display: block;
+  width: 96px;
+  height: auto;
+}
+
 .callout[data-tone='accent'] {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
   align-items: end;

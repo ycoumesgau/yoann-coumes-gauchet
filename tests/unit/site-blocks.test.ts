@@ -227,6 +227,27 @@ describe('callouts and galleries', () => {
     expect(html([callout('plain')])).not.toContain('pill-link')
   })
 
+  it('sets a readable emblem beside the callout text, and nothing without one', () => {
+    const image = {
+      id: 1,
+      url: '/badge.png',
+      alt: 'Ranger',
+      width: 8,
+      height: 8,
+      mimeType: 'image/png',
+    }
+    const callout = (img?: unknown) => ({
+      blockType: 'callout',
+      tone: 'plain',
+      body: 'B',
+      image: img,
+    })
+    expect(html([callout(image)])).toMatch(/class="callout-emblem"><img[^>]*alt="Ranger"/)
+    expect(html([callout()])).not.toContain('callout-emblem')
+    // An image without its text alternative in this language is left out.
+    expect(html([callout({ ...image, alt: null })])).not.toContain('callout-emblem')
+  })
+
   it('gives a card the tone of its badge, live unless chosen, and no tone without a badge', () => {
     const image = {
       id: 1,

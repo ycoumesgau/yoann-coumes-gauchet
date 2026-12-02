@@ -585,6 +585,10 @@ export interface CalloutBlock {
      */
     url?: string | null;
   };
+  /**
+   * Small emblem beside the text: a badge or a logo, shown at 96 px.
+   */
+  image?: (number | null) | Media;
   id?: string | null;
   blockName?: string | null;
   blockType: 'callout';
@@ -1301,6 +1305,7 @@ export interface CalloutBlockSelect<T extends boolean = true> {
         page?: T;
         url?: T;
       };
+  image?: T;
   id?: T;
   blockName?: T;
 }
