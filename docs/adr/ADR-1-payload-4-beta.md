@@ -14,7 +14,8 @@
 
 ## Decision
 
-1. Payload **4.0.0-beta.3**, every `@payloadcms/*` package on that exact version; Next 16.4.2.
+1. Payload **4.0.0-beta.3**, every `@payloadcms/*` package on that exact version; Next 16.4.6.
+   Amended 2026-12-03: Next moved from 16.4.2 to 16.4.6, past the advisories fixed in 16.4.5.
 2. **One Next.js app** serves the public site and `/admin`. No monorepo: Nexcan splits apps
    because it has six; this site has one.
 3. Postgres adapter with `push: false`; schema changes go through committed migrations.

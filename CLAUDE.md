@@ -39,7 +39,7 @@ never from memory: a claim it does not back is not published.
 
 | Piece           | Choice                                                                        |
 | --------------- | ----------------------------------------------------------------------------- |
-| Framework       | Next.js 16.4.2, React 19.3, one app serving the site and `/admin`             |
+| Framework       | Next.js 16.4.6, React 19.3, one app serving the site and `/admin`             |
 | CMS             | Payload 4.0.0-beta.3, every `@payloadcms/*` package on the same exact version |
 | Database, media | Supabase Postgres in the EU, free plan (ADR-3)                                |
 | Hosting         | Vercel, project `yoann-coumes-gauchet` (team Licorn)                          |
