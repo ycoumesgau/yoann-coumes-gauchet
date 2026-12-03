@@ -54,7 +54,7 @@ type Box = { x: number; y: number; w: number; h: number }
 const mid = (b: Box) => ({ x: b.x + b.w / 2, y: b.y + b.h / 2 })
 
 /** Height kept free at the foot of a narrow stage for the frame's tag. */
-export const tagZone = (H: number) => (H < TIGHT ? 32 : 52)
+export const tagZone = (H: number) => (H < TIGHT ? 38 : 52)
 
 /** Where, at layout `vert`, the three actors stand. */
 const layout = (w: number, H: number, vert: boolean) => {
@@ -86,12 +86,12 @@ const layout = (w: number, H: number, vert: boolean) => {
   // the same with 64 px).
   const tight = H < TIGHT
   const gap = 8
-  const between = tight ? 6 : 36
+  const between = tight ? 10 : 36
   const pw = (w - pad * 2 - gap * 2) / 3
   const ph = tight ? 72 : 96
   const prodY = H - tagZone(H) - ph
-  const hubH = tight ? 100 : 132
-  const iH = tight ? 60 : 76
+  const hubH = tight ? 96 : 132
+  const iH = tight ? 50 : 76
   const hub: Box = { x: pad + 24, y: prodY - between - hubH, w: w - pad * 2 - 48, h: hubH }
   const investor: Box = { x: pad, y: hub.y - between - iH, w: w - pad * 2, h: iH }
   const prods: Box[] = products.map((_, i) => ({
@@ -205,9 +205,9 @@ function Stage({ t: rawT, width: w, height: H, texts }: StageProps): React.React
   ]
 
   // The 360° ring around the app: an arc turning while the story runs, whole at the end.
-  // Tight, the boxes stand 12 px apart: the ring stays inside that gap.
+  // Tight, the boxes stand 10 px apart: the ring (5 px out, 2 px stroke) stays inside that gap.
   const rx = hub.w / 2 + (vert ? 14 : 26)
-  const ry = hub.h / 2 + (vert && H < TIGHT ? 8 : vert ? 14 : 26)
+  const ry = hub.h / 2 + (vert && H < TIGHT ? 5 : vert ? 14 : 26)
   const perimeter = Math.PI * (3 * (rx + ry) - Math.sqrt((3 * rx + ry) * (rx + 3 * ry)))
   const dash = perimeter * (0.25 + 0.75 * final)
   const smallCaps: React.CSSProperties = {
