@@ -32,6 +32,13 @@ const all = marked([
   'ring',
 ])
 
+/**
+ * The frame's tag (`film.tsx`): 10 px from the bottom, 3 px padding and a 1 px
+ * border above and below, 11 px mono lines at up to 1.3 line height. One line
+ * on a tight stage, two otherwise; 2 px of margin on top.
+ */
+const tagClear = (H: number) => 10 + 8 + (H < TIGHT ? 1 : 2) * 14.3 + 2
+
 const draw = (t: number, width: number, height = film.height(width), texts = all) =>
   renderToStaticMarkup(createElement(film.Stage, { t, playing: false, width, height, texts }))
 /** The opacity of the element whose text is exactly `marker`'s wrapper. */
@@ -92,7 +99,7 @@ describe('film wsb-wealth', () => {
     expect(draw(8.6, 375, TIGHT)).toContain('«part.2»')
   })
 
-  it('keeps every box inside the stage, down to the smallest phone', () => {
+  it('keeps every box inside the stage, clear of the tag, down to the smallest phone', () => {
     for (const [w, H] of [
       [1200, film.height(1200)],
       [390, film.height(390)],
@@ -106,7 +113,34 @@ describe('film wsb-wealth', () => {
         expect(x, `w=${w}`).toBeGreaterThanOrEqual(0)
         expect(y, `w=${w}`).toBeGreaterThanOrEqual(84)
         expect(x + bw, `w=${w}`).toBeLessThanOrEqual(w)
-        expect(y + bh, `w=${w}`).toBeLessThanOrEqual(H)
+        expect(y + bh, `w=${w}`).toBeLessThanOrEqual(w < 600 ? H - tagClear(H) : H)
+      }
+    }
+  })
+
+  it('keeps the 360° ring clear of the cards above and below the app, down to the smallest phone', () => {
+    for (const [w, H] of [
+      [1200, film.height(1200)],
+      [390, film.height(390)],
+      [390, 440],
+      [275, MIN_STAGE],
+    ] as const) {
+      const html = draw(film.duration, w, H)
+      const e = /<ellipse cx="([\d.]+)" cy="([\d.]+)" rx="([\d.]+)" ry="([\d.]+)"/.exec(html)
+      expect(e, `w=${w}`).not.toBeNull()
+      const [cx, cy, rx, ry] = e!.slice(1).map(Number) as [number, number, number, number]
+      const boxes = [
+        ...html.matchAll(/left:(-?[\d.]+)px;top:(-?[\d.]+)px;width:([\d.]+)px;height:([\d.]+)px/g),
+      ]
+        .map((m) => m.slice(1).map(Number) as [number, number, number, number])
+        .filter(([x, , bw]) => x < cx + rx && x + bw > cx - rx)
+      const hub = boxes.find(([x, y, bw, bh]) => x < cx && x + bw > cx && y < cy && y + bh > cy)
+      expect(hub, `w=${w}`).toBeDefined()
+      const [, hy, , hh] = hub!
+      // The ring's stroke is 2 px wide: its outer edge is 1 px past rx and ry.
+      for (const [, y, , bh] of boxes) {
+        if (y + bh <= hy) expect(cy - ry - 1, `above, w=${w} H=${H}`).toBeGreaterThan(y + bh)
+        if (y >= hy + hh) expect(cy + ry + 1, `below, w=${w} H=${H}`).toBeLessThan(y)
       }
     }
   })
