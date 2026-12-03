@@ -12,6 +12,7 @@ export const demoKeys = [
   'recipe2video-checks',
   'hostile-review',
   'accounting-agent',
+  'wsb-wealth',
 ] as const
 
 export type DemoKey = (typeof demoKeys)[number]

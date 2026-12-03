@@ -15,6 +15,7 @@ import * as migration_20261021_060441_timeline_tone_span from './20261021_060441
 import * as migration_20261021_061710_columns_card from './20261021_061710_columns_card'
 import * as migration_20261021_063641_carousel_play_start from './20261021_063641_carousel_play_start'
 import * as migration_20261202_214808_callout_emblem from './20261202_214808_callout_emblem'
+import * as migration_20261203_045050_wsb_wealth_film from './20261203_045050_wsb_wealth_film'
 
 export const migrations = [
   {
@@ -101,5 +102,10 @@ export const migrations = [
     up: migration_20261202_214808_callout_emblem.up,
     down: migration_20261202_214808_callout_emblem.down,
     name: '20261202_214808_callout_emblem',
+  },
+  {
+    up: migration_20261203_045050_wsb_wealth_film.up,
+    down: migration_20261203_045050_wsb_wealth_film.down,
+    name: '20261203_045050_wsb_wealth_film',
   },
 ]

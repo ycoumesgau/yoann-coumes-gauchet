@@ -15,6 +15,7 @@ import { film as wsbFunding } from './wsb-funding'
 import { film as hostileReview } from './hostile-review'
 import { film as recipe2videoChecks } from './recipe2video-checks'
 import { film as accountingAgent } from './accounting-agent'
+import { film as wsbWealth } from './wsb-wealth'
 
 /** Every film by key. A key without a module renders nothing. */
 export const films: Partial<Record<DemoKey, FilmModule>> = {
@@ -25,6 +26,7 @@ export const films: Partial<Record<DemoKey, FilmModule>> = {
   'hostile-review': hostileReview,
   'recipe2video-checks': recipe2videoChecks,
   'accounting-agent': accountingAgent,
+  'wsb-wealth': wsbWealth,
 }
 
 export type FilmTexts = Readonly<Record<string, string>>
