@@ -37,7 +37,11 @@ const shots: readonly (readonly [number, number | null])[] = [
 /** When each layer of the app lights up: sign up, subscribe, follow. */
 const layerAt = [5.0, 10.0, 14.6] as const
 
-/** The share of the monthly amount each product receives, for the bar. */
+/**
+ * The share of the monthly amount each product receives, for the bar. The
+ * amounts are words in `site.filmTexts` (`product.N.amount`, `invest.value`):
+ * they must split the same way (e.g. 1,200 / 600 / 200 of 2,000).
+ */
 const shares = [0.6, 0.3, 0.1] as const
 const shareFill = ['var(--acc)', 'var(--ink2)', 'var(--surf2)'] as const
 
@@ -195,8 +199,9 @@ function Stage({ t: rawT, width: w, height: H, texts }: StageProps): React.React
   ]
 
   // The 360° ring around the app: an arc turning while the story runs, whole at the end.
+  // Tight, the boxes stand 12 px apart: the ring stays inside that gap.
   const rx = hub.w / 2 + (vert ? 14 : 26)
-  const ry = hub.h / 2 + (vert ? 14 : 26)
+  const ry = hub.h / 2 + (vert && H < TIGHT ? 8 : vert ? 14 : 26)
   const perimeter = Math.PI * (3 * (rx + ry) - Math.sqrt((3 * rx + ry) * (rx + 3 * ry)))
   const dash = perimeter * (0.25 + 0.75 * final)
   const smallCaps: React.CSSProperties = {
@@ -330,7 +335,10 @@ function Stage({ t: rawT, width: w, height: H, texts }: StageProps): React.React
           {texts['investor']}
         </span>
         {stack(
-          <span style={{ fontFamily: 'var(--mono)', fontSize: '15px', color: 'var(--mut)' }}>
+          <span
+            aria-hidden="true"
+            style={{ fontFamily: 'var(--mono)', fontSize: '15px', color: 'var(--mut)' }}
+          >
             ? ? ?
           </span>,
           fade(t, 0.3, 4.3),
@@ -468,7 +476,7 @@ function Stage({ t: rawT, width: w, height: H, texts }: StageProps): React.React
               fontSize: small ? '11px' : vert ? '12px' : '13.5px',
               lineHeight: small ? '14px' : '16px',
               right: vert ? '6px' : '14px',
-              overflowWrap: 'anywhere',
+              overflowWrap: 'break-word',
               fontWeight: 600,
               color: 'var(--ink)',
             }}
@@ -478,7 +486,10 @@ function Stage({ t: rawT, width: w, height: H, texts }: StageProps): React.React
           {slot(i).map((s, k) =>
             stack(
               k === 0 ? (
-                <span style={{ fontFamily: 'var(--mono)', fontSize: '13px', color: 'var(--mut)' }}>
+                <span
+                  aria-hidden="true"
+                  style={{ fontFamily: 'var(--mono)', fontSize: '13px', color: 'var(--mut)' }}
+                >
                   ? ? ?
                 </span>
               ) : s.text ? (

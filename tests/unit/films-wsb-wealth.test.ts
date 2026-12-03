@@ -2,6 +2,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
+import { films } from '@/app/(frontend)/_films/film'
 import { MIN_STAGE } from '@/app/(frontend)/_films/fit'
 import { TIGHT, film } from '@/app/(frontend)/_films/wsb-wealth'
 import { demoKeys } from '@/domain/demos'
@@ -44,22 +45,25 @@ const shown = (html: string, key: string) => {
 }
 
 describe('film wsb-wealth', () => {
-  it('is on the closed list', () => {
+  it('is on the closed list, and a page block set to it finds the film', () => {
     expect((demoKeys as readonly string[]).includes('wsb-wealth')).toBe(true)
+    expect(films['wsb-wealth']).toBe(film)
   })
 
   for (const width of [1200, 390]) {
     it(`ends on the whole app: three layers, the ring, every product's own figure (width=${width})`, () => {
       const html = draw(film.duration, width)
-      for (const key of ['hub', 'layer.1', 'layer.2', 'layer.3', 'ring', 'title.5', 'report.label'])
-        expect(html, key).toContain(`«${key}»`)
+      for (const key of ['hub', 'ring', 'title.5', 'report.label'])
+        expect(shown(html, key), key).toBe(true)
+      // the three layers lit: three filled dots
+      expect(html.match(/background:var\(--acc\)"><\/span>«layer/g)?.length).toBe(3)
       for (const n of [1, 2, 3])
         expect(shown(html, `product.${n}.metric`), `metric ${n}`).toBe(true)
     })
 
     it(`translates one answer into each product's own format (width=${width})`, () => {
       const html = draw(8.6, width)
-      expect(html).toContain('«answer.value»')
+      expect(shown(html, 'answer.value')).toBe(true)
       for (const n of [1, 2, 3]) expect(shown(html, `product.${n}.kyc`), `kyc ${n}`).toBe(true)
     })
 
