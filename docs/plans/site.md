@@ -151,3 +151,7 @@ Source: the site's concept brief in Yoann's project files, §3 (2026-10-20). The
 - 2026-12-03: film `wsb-wealth` (the WeShareBonds wealth app: one KYC translated to each
   product, one amount split, one view of the client's wealth), drawn, generic products and
   invented figures; its words live in `site.filmTexts`. Enum migration `wsb_wealth_film`.
+  Same day: on a phone the frame's tag covered the product cards; the narrow layout now keeps a
+  zone clear for it (`tagZone`), and the tag was shortened to one line in `site.filmTexts`. The
+  film and a numbered `factList` ("From one product to a wealth platform") are live on page 3,
+  EN and FR.

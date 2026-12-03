@@ -53,6 +53,9 @@ export const TIGHT = 560
 type Box = { x: number; y: number; w: number; h: number }
 const mid = (b: Box) => ({ x: b.x + b.w / 2, y: b.y + b.h / 2 })
 
+/** Height kept free at the foot of a narrow stage for the frame's tag. */
+export const tagZone = (H: number) => (H < TIGHT ? 32 : 52)
+
 /** Where, at layout `vert`, the three actors stand. */
 const layout = (w: number, H: number, vert: boolean) => {
   const pad = vert ? 16 : 28
@@ -78,12 +81,15 @@ const layout = (w: number, H: number, vert: boolean) => {
   // Narrow: the investor on top, the app in the middle, the products in a row
   // at the foot; the stack is anchored to the bottom so the words keep the top.
   // A phone screen too short for the full stack: every box loses some height.
+  // The frame's tag sits in the bottom-right corner, over the stage: its zone
+  // is kept clear, one line of it when tight, two otherwise (wsb-funding does
+  // the same with 64 px).
   const tight = H < TIGHT
   const gap = 8
-  const between = tight ? 12 : 36
+  const between = tight ? 6 : 36
   const pw = (w - pad * 2 - gap * 2) / 3
   const ph = tight ? 72 : 96
-  const prodY = H - 16 - ph
+  const prodY = H - tagZone(H) - ph
   const hubH = tight ? 100 : 132
   const iH = tight ? 60 : 76
   const hub: Box = { x: pad + 24, y: prodY - between - hubH, w: w - pad * 2 - 48, h: hubH }

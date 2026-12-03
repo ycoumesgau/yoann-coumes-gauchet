@@ -99,6 +99,12 @@ Correction, same day: the `site` global does keep versions (`_site_v`). `updateG
 Postgres log, and wrote nothing; the same call without `select` went through. `updateGlobal` now
 drops `select` too.
 
+Seen again on 2026-12-03, with that guard in production: `updateGlobal` on `site` (FR, the whole
+`filmTexts` array) with `select` failed three times on the same insert (`version_name` null, in
+the Vercel runtime log); the same call without `select` went through. Either the guard does not
+reach the served `updateGlobal` item (its unit test builds a synthetic one), or `select` is not
+the cause. Not explained yet: until it is, call `updateGlobal` without `select`.
+
 ## 2026-10-23 — Live preview: a path, not `req.origin`; and the last header rule wins
 
 `admin.livePreview.url` returns a path. On the admin page the server's request has no URL, so

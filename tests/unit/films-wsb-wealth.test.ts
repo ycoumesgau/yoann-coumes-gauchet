@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import { films } from '@/app/(frontend)/_films/film'
 import { MIN_STAGE } from '@/app/(frontend)/_films/fit'
-import { TIGHT, film } from '@/app/(frontend)/_films/wsb-wealth'
+import { TIGHT, film, tagZone } from '@/app/(frontend)/_films/wsb-wealth'
 import { demoKeys } from '@/domain/demos'
 
 const product = (n: number) => [
@@ -92,7 +92,7 @@ describe('film wsb-wealth', () => {
     expect(draw(8.6, 375, TIGHT)).toContain('«part.2»')
   })
 
-  it('keeps every box inside the stage, down to the smallest phone', () => {
+  it('keeps every box inside the stage, clear of the tag, down to the smallest phone', () => {
     for (const [w, H] of [
       [1200, film.height(1200)],
       [390, film.height(390)],
@@ -106,7 +106,7 @@ describe('film wsb-wealth', () => {
         expect(x, `w=${w}`).toBeGreaterThanOrEqual(0)
         expect(y, `w=${w}`).toBeGreaterThanOrEqual(84)
         expect(x + bw, `w=${w}`).toBeLessThanOrEqual(w)
-        expect(y + bh, `w=${w}`).toBeLessThanOrEqual(H)
+        expect(y + bh, `w=${w}`).toBeLessThanOrEqual(w < 600 ? H - tagZone(H) : H)
       }
     }
   })
