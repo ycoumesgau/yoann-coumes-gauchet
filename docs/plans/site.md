@@ -148,3 +148,6 @@ Source: the site's concept brief in Yoann's project files, §3 (2026-10-20). The
   account and reads as the caller, never past access; the public pages keep reading published
   content only. `preview` is now a reserved slug (no page used it). Framing is allowed for that
   route only, by the site's own origin; a link clicked in the preview opens that page's preview.
+- 2026-12-03: film `wsb-wealth` (the WeShareBonds wealth app: one KYC translated to each
+  product, one amount split, one view of the client's wealth), drawn, generic products and
+  invented figures; its words live in `site.filmTexts`. Enum migration `wsb_wealth_film`.

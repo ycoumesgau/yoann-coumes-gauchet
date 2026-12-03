@@ -264,6 +264,7 @@ export interface HeroBlock {
         | 'recipe2video-checks'
         | 'hostile-review'
         | 'accounting-agent'
+        | 'wsb-wealth'
       )
     | null;
   id?: string | null;
@@ -376,6 +377,7 @@ export interface SectionBlock {
         | 'recipe2video-checks'
         | 'hostile-review'
         | 'accounting-agent'
+        | 'wsb-wealth'
       )
     | null;
   demoCaption?: string | null;
@@ -418,6 +420,7 @@ export interface FeaturesBlock {
           | 'recipe2video-checks'
           | 'hostile-review'
           | 'accounting-agent'
+          | 'wsb-wealth'
         )
       | null;
     tag?: string | null;
@@ -699,7 +702,8 @@ export interface DemoBlock {
     | 'nexcan-photos'
     | 'recipe2video-checks'
     | 'hostile-review'
-    | 'accounting-agent';
+    | 'accounting-agent'
+    | 'wsb-wealth';
   heading?: string | null;
   caption?: string | null;
   /**
@@ -1700,7 +1704,8 @@ export interface Site {
           | 'nexcan-photos'
           | 'recipe2video-checks'
           | 'hostile-review'
-          | 'accounting-agent';
+          | 'accounting-agent'
+          | 'wsb-wealth';
         key: string;
         text: string;
         id?: string | null;
