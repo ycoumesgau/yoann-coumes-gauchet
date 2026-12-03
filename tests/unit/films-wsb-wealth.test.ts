@@ -102,6 +102,7 @@ describe('film wsb-wealth', () => {
   it('keeps every box inside the stage, clear of the tag, down to the smallest phone', () => {
     for (const [w, H] of [
       [1200, film.height(1200)],
+      [800, film.height(800)],
       [390, film.height(390)],
       [275, MIN_STAGE],
     ] as const) {
@@ -113,8 +114,16 @@ describe('film wsb-wealth', () => {
         expect(x, `w=${w}`).toBeGreaterThanOrEqual(0)
         expect(y, `w=${w}`).toBeGreaterThanOrEqual(84)
         expect(x + bw, `w=${w}`).toBeLessThanOrEqual(w)
-        expect(y + bh, `w=${w}`).toBeLessThanOrEqual(w < 600 ? H - tagClear(H) : H)
+        expect(y + bh, `w=${w}`).toBeLessThanOrEqual(H - (w < 600 ? tagClear(H) : tagClear(0)))
       }
+    }
+  })
+
+  it('says the three products are examples: a dashed slot beside them, with no word', () => {
+    for (const w of [1200, 390, 275]) {
+      const html = draw(film.duration, w)
+      expect(html.match(/1px dashed var\(--line\)/g)?.length, `w=${w}`).toBe(1)
+      expect(/dashed[^>]*>(···|⋮)<\/div>/.test(html), `w=${w}`).toBe(true)
     }
   })
 

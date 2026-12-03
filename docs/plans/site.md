@@ -155,3 +155,6 @@ Source: the site's concept brief in Yoann's project files, §3 (2026-10-20). The
   zone clear for it (`tagZone`), and the tag was shortened to one line in `site.filmTexts`. The
   film and a numbered `factList` ("From one product to a wealth platform") are live on page 3,
   EN and FR.
+  Same day, Yoann: crowdfunding is the riskiest product, so it takes the smallest share of the
+  monthly amount (400 / 1,000 / 600 of 2,000, the bar follows), and a dashed slot after the
+  three products says they are examples among many.

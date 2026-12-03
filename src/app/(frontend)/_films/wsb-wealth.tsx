@@ -40,9 +40,10 @@ const layerAt = [5.0, 10.0, 14.6] as const
 /**
  * The share of the monthly amount each product receives, for the bar. The
  * amounts are words in `site.filmTexts` (`product.N.amount`, `invest.value`):
- * they must split the same way (e.g. 1,200 / 600 / 200 of 2,000).
+ * they must split the same way (400 / 1,000 / 600 of 2,000: the riskiest
+ * product takes the smallest share, Yoann 2026-12-03).
  */
-const shares = [0.6, 0.3, 0.1] as const
+const shares = [0.2, 0.5, 0.3] as const
 const shareFill = ['var(--acc)', 'var(--ink2)', 'var(--surf2)'] as const
 
 const products = [1, 2, 3] as const
@@ -61,11 +62,14 @@ const layout = (w: number, H: number, vert: boolean) => {
   const pad = vert ? 16 : 28
   if (!vert) {
     const top = 150
-    const bottom = H - 24
+    // Clear of the frame's tag, one line high at the foot of the stage.
+    const bottom = H - 40
     const span = bottom - top
     const sideW = Math.round(w * 0.25)
-    const ch = Math.min(84, (span - 2 * 14) / 3)
-    const prodTop = top + (span - (3 * ch + 2 * 14)) / 2
+    // Under the three products, a dashed slot says there are more.
+    const moreH = 24
+    const ch = Math.min(84, (span - 2 * 14 - 10 - moreH) / 3)
+    const prodTop = top + (span - (3 * ch + 2 * 14 + 10 + moreH)) / 2
     const investor: Box = { x: pad, y: top + span / 2 - 55, w: sideW, h: 110 }
     const hubW = Math.round(w * 0.22)
     const hubH = Math.min(span - 20, 150)
@@ -76,7 +80,8 @@ const layout = (w: number, H: number, vert: boolean) => {
       w: sideW,
       h: ch,
     }))
-    return { pad, investor, hub, prods }
+    const more: Box = { x: w - pad - sideW, y: prodTop + 3 * ch + 2 * 14 + 10, w: sideW, h: moreH }
+    return { pad, investor, hub, prods, more }
   }
   // Narrow: the investor on top, the app in the middle, the products in a row
   // at the foot; the stack is anchored to the bottom so the words keep the top.
@@ -87,7 +92,9 @@ const layout = (w: number, H: number, vert: boolean) => {
   const tight = H < TIGHT
   const gap = 8
   const between = tight ? 10 : 36
-  const pw = (w - pad * 2 - gap * 2) / 3
+  // After the three products, a narrow dashed slot says there are more.
+  const moreW = w < 340 ? 12 : 20
+  const pw = (w - pad * 2 - gap * 3 - moreW) / 3
   const ph = tight ? 72 : 96
   const prodY = H - tagZone(H) - ph
   const hubH = tight ? 96 : 132
@@ -100,7 +107,8 @@ const layout = (w: number, H: number, vert: boolean) => {
     w: pw,
     h: ph,
   }))
-  return { pad, investor, hub, prods }
+  const more: Box = { x: pad + 3 * (pw + gap), y: prodY, w: moreW, h: ph }
+  return { pad, investor, hub, prods, more }
 }
 
 /** A point travelling a polyline, `u` from 0 to 1. */
@@ -114,7 +122,7 @@ const along = (pts: readonly { x: number; y: number }[], u: number) => {
 function Stage({ t: rawT, width: w, height: H, texts }: StageProps): React.ReactNode {
   const t = Math.max(0, Math.min(rawT, duration))
   const vert = w < 600
-  const { pad, investor, hub, prods } = layout(w, H, vert)
+  const { pad, investor, hub, prods, more } = layout(w, H, vert)
   const iM = mid(investor)
   const hM = mid(hub)
   // Edges where the lines meet each box.
@@ -524,6 +532,26 @@ function Stage({ t: rawT, width: w, height: H, texts }: StageProps): React.React
           )}
         </div>
       ))}
+
+      {/* Other products: these three are examples among many */}
+      <div
+        aria-hidden="true"
+        style={card(more, {
+          border: '1px dashed var(--line)',
+          background: 'transparent',
+          padding: 0,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          fontFamily: 'var(--mono)',
+          fontSize: vert ? '14px' : '20px',
+          lineHeight: 1,
+          letterSpacing: '.15em',
+          color: 'var(--mut)',
+        })}
+      >
+        {vert ? '⋮' : '···'}
+      </div>
 
       {/* The travelling chips */}
       {flights.map(({ key, text, pts, a, d }) => {
