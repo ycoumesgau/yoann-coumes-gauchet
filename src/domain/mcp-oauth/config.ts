@@ -71,7 +71,7 @@ export const loadMcpOAuthConfig = async (
   } catch {
     return { ok: false, reason: 'bad-key' }
   }
-  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+  if (parsed === null || typeof parsed !== 'object') {
     return { ok: false, reason: 'bad-key' }
   }
   const jwk = parsed as JWK

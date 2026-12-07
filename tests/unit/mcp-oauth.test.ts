@@ -82,11 +82,15 @@ describe('configuration', () => {
     const claims = { sub: '1', clientId: CLAUDE_APPS_CLIENT.clientId, authorizationId: 'a' }
     const token = await signAccessToken(claims, loaded.config, now)
     expect(await verifyAccessToken(token, loaded.config, now)).toEqual(claims)
+    // Many generators write the algorithm: ES256 itself is accepted.
+    const withAlg = JSON.stringify({ ...exported, kid: 'site-1', alg: 'ES256' })
+    expect((await loadMcpOAuthConfig({ ...env, MCP_OAUTH_SIGNING_KEY: withAlg })).ok).toBe(true)
     for (const extra of [
       { alg: 'ES384' },
       { key_ops: ['verify'] },
       { key_ops: null },
       { key_ops: 'sign' },
+      { x: undefined },
     ]) {
       const raw = JSON.stringify({ ...exported, kid: 'site-1', ...extra })
       expect(await loadMcpOAuthConfig({ ...env, MCP_OAUTH_SIGNING_KEY: raw })).toEqual({
