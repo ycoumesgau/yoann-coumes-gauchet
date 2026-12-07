@@ -116,3 +116,13 @@ checks would fail too. The admin makes a path absolute in the browser (`formatAb
 `frame-ancestors 'none'` and `X-Frame-Options: DENY`, and when two `headers()` rules of
 `next.config.ts` match a path, Next sends the value of the last one; the preview rule sits after
 the catch-all. A `next.config.ts` change needs `next dev` restarted to show.
+
+## 2026-12-07 — MCP signing key: a WebCrypto export was refused
+
+Seen on another project running this OAuth module. `crypto.subtle.exportKey('jwk', …)` adds
+`key_ops: ["sign"]` and `ext`. Dropping `d` alone left them on the public half, whose import for
+`verify` failed: `bad-key`, every route answered 503, and Claude, finding no discovery document,
+fell back to `/authorize` and showed a 404. The key of `.env.example` (`jose`'s `exportJWK`) has
+neither member, so this site never met it. Only `kty`, `crv`, `x`, `y` and `d` are imported now,
+and the server logs the reason the connector is closed, never a value
+(`tests/unit/mcp-oauth.test.ts`).

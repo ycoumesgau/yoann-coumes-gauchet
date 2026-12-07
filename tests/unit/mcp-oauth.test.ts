@@ -1,5 +1,5 @@
 import { SignJWT } from 'jose'
-import { beforeAll, describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { clientRedirect, validateAuthorizeRequest } from '@/domain/mcp-oauth/authorize-request'
 import { CLAUDE_APPS_CLIENT, CLAUDE_CODE_CLIENT } from '@/domain/mcp-oauth/client'
@@ -14,6 +14,7 @@ import {
 } from '@/domain/mcp-oauth/grants'
 import { s256 } from '@/domain/mcp-oauth/pkce'
 import { newOpaqueSecret } from '@/domain/mcp-oauth/secrets'
+import { mcpOAuthConfig, resetMcpOAuthConfig } from '@/mcp/runtime'
 import {
   signAccessToken,
   signConsentTicket,
@@ -63,6 +64,74 @@ describe('configuration', () => {
       (await loadMcpOAuthConfig({ ...env, MCP_OAUTH_SIGNING_KEY: JSON.stringify(publicJwk) })).ok,
     ).toBe(false)
     expect((await loadMcpOAuthConfig(env)).ok).toBe(true)
+  })
+
+  it('opens with a key as WebCrypto exports it, which then signs and verifies', async () => {
+    // `crypto.subtle.exportKey('jwk', …)` carries `key_ops: ["sign"]` and `ext`.
+    const pair = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, [
+      'sign',
+    ])
+    const exported = await crypto.subtle.exportKey('jwk', pair.privateKey)
+    expect(exported.key_ops).toEqual(['sign'])
+    const env = {
+      ...(await testMcpEnv()),
+      MCP_OAUTH_SIGNING_KEY: JSON.stringify({ ...exported, kid: 'site-1' }),
+    }
+    const loaded = await loadMcpOAuthConfig(env)
+    if (!loaded.ok) throw new Error(loaded.reason)
+    const claims = { sub: '1', clientId: CLAUDE_APPS_CLIENT.clientId, authorizationId: 'a' }
+    const token = await signAccessToken(claims, loaded.config, now)
+    expect(await verifyAccessToken(token, loaded.config, now)).toEqual(claims)
+    for (const extra of [{ alg: 'ES384' }, { key_ops: ['verify'] }]) {
+      const raw = JSON.stringify({ ...exported, kid: 'site-1', ...extra })
+      expect(await loadMcpOAuthConfig({ ...env, MCP_OAUTH_SIGNING_KEY: raw })).toEqual({
+        ok: false,
+        reason: 'bad-key',
+      })
+    }
+  })
+
+  it('logs why it is closed, the reason alone, and nothing while switched off', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    try {
+      const env = await testMcpEnv()
+      const key = JSON.parse(env.MCP_OAUTH_SIGNING_KEY!) as { d: string }
+      for (const [name, value] of Object.entries(env)) vi.stubEnv(name, value)
+      vi.stubEnv('MCP_OAUTH_SIGNING_KEY', JSON.stringify({ ...key, kid: '' }))
+      resetMcpOAuthConfig()
+      await mcpOAuthConfig()
+      expect(warn.mock.calls).toEqual([['[mcp] connector closed: bad-key']])
+      expect(JSON.stringify(warn.mock.calls).includes(key.d)).toBe(false)
+      warn.mockClear()
+      vi.stubEnv('ENABLE_MCP', '')
+      resetMcpOAuthConfig()
+      await mcpOAuthConfig()
+      expect(warn.mock.calls).toEqual([])
+    } finally {
+      warn.mockRestore()
+      vi.unstubAllEnvs()
+      resetMcpOAuthConfig()
+    }
+  })
+
+  it('refuses a key of another curve, or a value that is not a key object', async () => {
+    const env = await testMcpEnv()
+    const p384 = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-384' }, true, [
+      'sign',
+    ])
+    const exported = await crypto.subtle.exportKey('jwk', p384.privateKey)
+    for (const raw of [
+      JSON.stringify({ ...exported, kid: 'site-1' }),
+      'null',
+      '[]',
+      '"key"',
+      '1',
+    ]) {
+      expect(await loadMcpOAuthConfig({ ...env, MCP_OAUTH_SIGNING_KEY: raw })).toEqual({
+        ok: false,
+        reason: 'bad-key',
+      })
+    }
   })
 })
 
