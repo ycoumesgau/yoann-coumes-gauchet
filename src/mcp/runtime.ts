@@ -3,12 +3,21 @@ import { loadMcpOAuthConfig, type McpOAuthConfigResult } from '@/domain/mcp-oaut
 /**
  * The MCP configuration of this process, read once. Closed on any absence
  * (`domain/mcp-oauth/config.ts`): the routes answer 503 without saying which
- * variable is missing.
+ * variable is missing; the server's log names the reason.
  */
 let cached: Promise<McpOAuthConfigResult> | null = null
 
 export const mcpOAuthConfig = (): Promise<McpOAuthConfigResult> => {
   cached ??= loadMcpOAuthConfig(process.env)
+    // A throw while reading the key closes the connector; it never breaks every route.
+    .catch((): McpOAuthConfigResult => ({ ok: false, reason: 'bad-key' }))
+    .then((result) => {
+      // The reason alone, never a value: what the owner needs to read in the logs.
+      if (!result.ok && result.reason !== 'disabled') {
+        console.warn(`[mcp] connector closed: ${result.reason}`)
+      }
+      return result
+    })
   return cached
 }
 

@@ -65,27 +65,37 @@ export const loadMcpOAuthConfig = async (
   const rawKey = env.MCP_OAUTH_SIGNING_KEY?.trim()
   if (!rawKey) return { ok: false, reason: 'no-key' }
 
-  let jwk: JWK
+  let parsed: unknown
   try {
-    jwk = JSON.parse(rawKey) as JWK
+    parsed = JSON.parse(rawKey)
   } catch {
     return { ok: false, reason: 'bad-key' }
   }
+  if (parsed === null || typeof parsed !== 'object') {
+    return { ok: false, reason: 'bad-key' }
+  }
+  const jwk = parsed as JWK
   // A PRIVATE EC P-256 key and nothing else: a public key cannot sign, and
   // another key type would open an algorithm confusion.
   if (
     jwk.kty !== 'EC' ||
     jwk.crv !== 'P-256' ||
     typeof jwk.d !== 'string' ||
+    typeof jwk.x !== 'string' ||
+    typeof jwk.y !== 'string' ||
     typeof jwk.kid !== 'string' ||
-    !jwk.kid
+    !jwk.kid ||
+    (jwk.alg !== undefined && jwk.alg !== MCP_SIGNING_ALGORITHM) ||
+    (jwk.key_ops !== undefined && !(Array.isArray(jwk.key_ops) && jwk.key_ops.includes('sign')))
   ) {
     return { ok: false, reason: 'bad-key' }
   }
   try {
-    const { d: _private, ...publicJwk } = jwk
+    // Only the key's own members are imported. WebCrypto's export adds `key_ops: ["sign"]`,
+    // which would refuse the public half its `verify` use.
+    const publicJwk: JWK = { kty: jwk.kty, crv: jwk.crv, x: jwk.x, y: jwk.y }
     const [signingKey, verifyKey] = await Promise.all([
-      importJWK(jwk, MCP_SIGNING_ALGORITHM),
+      importJWK({ ...publicJwk, d: jwk.d }, MCP_SIGNING_ALGORITHM),
       importJWK(publicJwk, MCP_SIGNING_ALGORITHM),
     ])
     if (signingKey instanceof Uint8Array || verifyKey instanceof Uint8Array) {
