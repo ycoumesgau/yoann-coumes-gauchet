@@ -86,13 +86,13 @@ export const loadMcpOAuthConfig = async (
     typeof jwk.kid !== 'string' ||
     !jwk.kid ||
     (jwk.alg !== undefined && jwk.alg !== MCP_SIGNING_ALGORITHM) ||
-    (jwk.key_ops !== undefined && !jwk.key_ops.includes('sign'))
+    (jwk.key_ops !== undefined && !(Array.isArray(jwk.key_ops) && jwk.key_ops.includes('sign')))
   ) {
     return { ok: false, reason: 'bad-key' }
   }
   try {
-    // Only the key's own members are imported. WebCrypto's export adds `key_ops: ["sign"]` and
-    // `ext`, which would refuse the public half its `verify` use.
+    // Only the key's own members are imported. WebCrypto's export adds `key_ops: ["sign"]`,
+    // which would refuse the public half its `verify` use.
     const publicJwk: JWK = { kty: jwk.kty, crv: jwk.crv, x: jwk.x, y: jwk.y }
     const [signingKey, verifyKey] = await Promise.all([
       importJWK({ ...publicJwk, d: jwk.d }, MCP_SIGNING_ALGORITHM),

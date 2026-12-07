@@ -67,7 +67,7 @@ describe('configuration', () => {
   })
 
   it('opens with a key as WebCrypto exports it, which then signs and verifies', async () => {
-    // `crypto.subtle.exportKey('jwk', …)` carries `key_ops: ["sign"]` and `ext`.
+    // `crypto.subtle.exportKey('jwk', …)` carries `key_ops: ["sign"]` (and `ext`).
     const pair = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, [
       'sign',
     ])
@@ -82,7 +82,12 @@ describe('configuration', () => {
     const claims = { sub: '1', clientId: CLAUDE_APPS_CLIENT.clientId, authorizationId: 'a' }
     const token = await signAccessToken(claims, loaded.config, now)
     expect(await verifyAccessToken(token, loaded.config, now)).toEqual(claims)
-    for (const extra of [{ alg: 'ES384' }, { key_ops: ['verify'] }]) {
+    for (const extra of [
+      { alg: 'ES384' },
+      { key_ops: ['verify'] },
+      { key_ops: null },
+      { key_ops: 'sign' },
+    ]) {
       const raw = JSON.stringify({ ...exported, kid: 'site-1', ...extra })
       expect(await loadMcpOAuthConfig({ ...env, MCP_OAUTH_SIGNING_KEY: raw })).toEqual({
         ok: false,
@@ -114,7 +119,7 @@ describe('configuration', () => {
     }
   })
 
-  it('refuses a key of another curve, or a value that is not a key object', async () => {
+  it('refuses a P-384 key (jose refuses it too) or a value that is not a key object', async () => {
     const env = await testMcpEnv()
     const p384 = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-384' }, true, [
       'sign',
